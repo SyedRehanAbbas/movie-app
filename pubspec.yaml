@@ -47,6 +47,8 @@ dependencies:
   internet_connection_checker:
   flutter_rating_bar: ^4.0.1
   google_fonts: ^6.2.1
+  youtube_player_flutter: ^9.0.3
+  collection: ^1.18.0
 
 dev_dependencies:
   flutter_test:

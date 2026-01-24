@@ -2,11 +2,12 @@
 import 'package:movie_app/core/network/dio_client.dart'; // Use DioClient
 import 'package:movie_app/features/movie/data/models/movie_model.dart';
 import 'package:movie_app/features/movie/data/models/movie_details.dart';
+import 'package:movie_app/features/movie/data/models/movie_trailer.dart';
 
 abstract class MovieRemoteDataSource {
   Future<UpcomingMoviesResponse> getUpcomingMovies();
   Future<MovieDetails> getMovieDetail(int id);
-  Future<UpcomingMoviesResponse> searchMovies(String query);
+  Future<MovieVideosResponse> getMovieTrailer(int id);
 }
 
 class MovieRemoteDataSourceImpl implements MovieRemoteDataSource {
@@ -31,11 +32,10 @@ class MovieRemoteDataSourceImpl implements MovieRemoteDataSource {
   }
 
   @override
-  Future<UpcomingMoviesResponse> searchMovies(String query) async {
+  Future<MovieVideosResponse> getMovieTrailer(int id) async {
     final response = await dioClient.get(
-      '/search/movie',
-      queryParameters: {'query': query},
+      '/movie/$id/videos',
     );
-    return UpcomingMoviesResponse.fromJson(response.data);
+    return MovieVideosResponse.fromJson(response.data);
   }
 }

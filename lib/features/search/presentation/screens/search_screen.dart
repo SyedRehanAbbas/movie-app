@@ -39,6 +39,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final movieProvider = Provider.of<MovieProvider>(context, listen: false);
+
     return Scaffold(
       backgroundColor: lightGreyColor,
       appBar: AppBar(
@@ -55,80 +56,84 @@ class _SearchScreenState extends State<SearchScreen> {
           builder: (context, srchVM, child) {
             return srchVM.hasSearched
                 ? Text(
-                  '${srchVM.searchResults.length} Results Found',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                )
+              '${srchVM.searchResults.length} Results Found',
+              style: Theme.of(context).textTheme.bodyMedium,
+            )
                 : Padding(
-                  padding: EdgeInsets.only(right: 8.w),
-                  child: TextFormField(
-                    controller: _searchController,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      hintText: 'TV shows, movies and more',
-                      filled: true,
-                      fillColor: lightGreyColor,
-                      hintStyle: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: greyColor),
-
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        borderRadius: BorderRadius.circular(25.r),
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        size: 20.w,
-                        color: blackColor,
-                      ),
-                      suffixIcon:
-                          _searchController.text.isNotEmpty
-                              ? IconButton(
-                                icon: Icon(
-                                  Icons.clear,
-                                  size: 20.w,
-                                  color: blackColor,
-                                ),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  context.read<SearchProvider>().search('');
-                                },
-                              )
-                              : null,
-                      contentPadding: EdgeInsets.symmetric(vertical: 8.h),
-                    ),
-                    onChanged: (query) {
-                      context.read<SearchProvider>().search(query);
-                    },
-
-                    onFieldSubmitted: (query) {
-                      srchVM.setSearched(true);
-                    },
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: blackColor),
+              padding: EdgeInsets.only(right: 8.w),
+              child: TextFormField(
+                enabled: false,
+                controller: _searchController,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: 'TV shows, movies and more',
+                  filled: true,
+                  fillColor: lightGreyColor,
+                  hintStyle: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: greyColor),
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide.none,
+                    borderRadius: BorderRadius.circular(25.r),
                   ),
-                );
+                  prefixIcon: Icon(
+                    Icons.search,
+                    size: 20.w,
+                    color: blackColor,
+                  ),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                    icon: Icon(
+                      Icons.clear,
+                      size: 20.w,
+                      color: blackColor,
+                    ),
+                    onPressed: () {
+                      _searchController.clear();
+                      context.read<SearchProvider>().search('');
+                    },
+                  )
+                      : null,
+                  contentPadding: EdgeInsets.symmetric(vertical: 8.h),
+                ),
+                onChanged: (query) {
+                  context.read<SearchProvider>().search(query);
+                },
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: blackColor),
+              ),
+            );
           },
         ),
       ),
       body: Consumer<SearchProvider>(
         builder: (context, provider, child) {
-          if (_searchController.text.isEmpty) {
+          // Show full movie list if no search query or no search done yet
+          if (_searchController.text.isEmpty || !provider.hasSearched) {
             return MoviesGrid(movies: movieProvider.movies);
           } else {
+            // Searching indicator
             if (provider.isSearching && provider.searchResults.isEmpty) {
               return const AppLoadingWidget(message: 'Searching...');
-            } else if (provider.searchError != null) {
+            }
+            // Show error message if search failed
+            else if (provider.searchError != null) {
               return AppErrorWidget(
                 errorMessage: provider.searchError!,
                 onRetry: () => provider.search(_searchController.text),
               );
-            } else if (provider.searchResults.isEmpty &&
-                !provider.isSearching) {
+            }
+            // No search results found
+            else if (provider.searchResults.isEmpty && !provider.isSearching) {
               return const Center(
                 child: Text('No movies found for your search.'),
               );
             }
+
+            // Show search results list
             return Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: AppConstants.defaultPadding.w,
@@ -147,7 +152,6 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                     Divider(),
                   ],
-
                   Expanded(
                     child: ListView.builder(
                       padding: EdgeInsets.only(
@@ -165,31 +169,30 @@ class _SearchScreenState extends State<SearchScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => MovieDetailScreen(movie: movie),
+                                  builder: (_) =>
+                                      MovieDetailScreen(movie: movie),
                                 ),
                               );
                             },
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
-
                               children: [
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(8.r),
                                   child: CachedNetworkImage(
-                                    imageUrl:
-                                        movie.posterPath != null &&
-                                                movie.posterPath!.isNotEmpty
-                                            ? '${AppConstants.tmdbImageBaseUrl}/${AppConstants.imageSizeW185}${movie.posterPath}'
-                                            : '',
+                                    imageUrl: movie.posterPath != null &&
+                                        movie.posterPath!.isNotEmpty
+                                        ? '${AppConstants.tmdbImageBaseUrl}/${AppConstants.imageSizeW185}${movie.posterPath}'
+                                        : '',
                                     width: 130.w,
                                     height: 80.h,
                                     fit: BoxFit.cover,
-                                    placeholder:
-                                        (context, url) => const Center(
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                    errorWidget:
-                                        (context, url, error) => Icon(
+                                    placeholder: (context, url) =>
+                                    const Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                    errorWidget: (context, url, error) =>
+                                        Icon(
                                           Icons.broken_image,
                                           size: 40.w,
                                           color: Colors.grey,
@@ -200,24 +203,24 @@ class _SearchScreenState extends State<SearchScreen> {
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
                                         movie.title,
-                                        style:
-                                            Theme.of(
-                                              context,
-                                            ).textTheme.bodyMedium,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       SizedBox(height: 4.h),
                                       Text(
                                         movie.originalTitle,
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodySmall?.copyWith(
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
                                           fontSize: 12.sp,
                                           color: midGreyColor,
                                         ),

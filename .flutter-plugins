@@ -1,5 +1,11 @@
 # This is a generated file; do not edit or check into version control.
 connectivity_plus=/Users/rehanshah/.pub-cache/hosted/pub.dev/connectivity_plus-6.1.5/
+flutter_inappwebview=/Users/rehanshah/.pub-cache/hosted/pub.dev/flutter_inappwebview-6.1.5/
+flutter_inappwebview_android=/Users/rehanshah/.pub-cache/hosted/pub.dev/flutter_inappwebview_android-1.1.3/
+flutter_inappwebview_ios=/Users/rehanshah/.pub-cache/hosted/pub.dev/flutter_inappwebview_ios-1.1.2/
+flutter_inappwebview_macos=/Users/rehanshah/.pub-cache/hosted/pub.dev/flutter_inappwebview_macos-1.1.2/
+flutter_inappwebview_web=/Users/rehanshah/.pub-cache/hosted/pub.dev/flutter_inappwebview_web-1.1.2/
+flutter_inappwebview_windows=/Users/rehanshah/.pub-cache/hosted/pub.dev/flutter_inappwebview_windows-0.6.0/
 path_provider=/Users/rehanshah/.pub-cache/hosted/pub.dev/path_provider-2.1.5/
 path_provider_android=/Users/rehanshah/.pub-cache/hosted/pub.dev/path_provider_android-2.2.19/
 path_provider_foundation=/Users/rehanshah/.pub-cache/hosted/pub.dev/path_provider_foundation-2.4.2/

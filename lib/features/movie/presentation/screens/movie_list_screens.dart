@@ -76,7 +76,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
             icon: Icon(Icons.search, size: 24.w),
             color: Theme.of(context).iconTheme.color,
             onPressed:
-                () => Navigator.push(
+                ()  =>
+                    Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const SearchScreen()),
                 ),
@@ -126,7 +127,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             spreadRadius: 2,
             blurRadius: 10,
             offset: const Offset(0, -3),
@@ -199,7 +200,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
           borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               spreadRadius: 2,
               blurRadius: 10,
               offset: const Offset(0, 3),
@@ -232,8 +233,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        blackColor.withOpacity(0.7),
-                        blackColor.withOpacity(0.9),
+                        blackColor.withValues(alpha: 0.7),
+                        blackColor.withValues(alpha: 0.9),
                       ],
                     ),
                   ),

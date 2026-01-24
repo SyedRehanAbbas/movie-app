@@ -3,6 +3,7 @@ import 'package:movie_app/core/errors/exceptions.dart';
 import 'package:movie_app/core/errors/failures.dart';
 import 'package:movie_app/core/network/network_info.dart';
 import 'package:movie_app/features/movie/data/models/movie_model.dart';
+import 'package:movie_app/features/movie/data/models/movie_trailer.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../datasources/movie_local_data_source.dart';
 import '../datasources/movie_remote_data_source.dart';
@@ -83,11 +84,11 @@ class MovieRepositoryImpl implements MovieRepository {
   }
 
   @override
-  Future<Either<Failure, List<Movie>>> searchMovies(String query) async {
+  Future<Either<Failure, MovieVideosResponse>> getMovieTrailer(int movieId) async {
     if (await networkInfo.isConnected) {
       try {
-        final response = await remoteDataSource.searchMovies(query);
-        return Right(response.results);
+        final result = await remoteDataSource.getMovieTrailer(movieId);
+        return Right(result);
       } on AppException catch (e) {
 
         if (e is ServerException) return Left(ServerFailure(e.message, e.statusCode));
@@ -97,15 +98,17 @@ class MovieRepositoryImpl implements MovieRepository {
         if (e is TimeoutException) return Left(TimeoutFailure(e.message));
         if (e is TooManyRequestsException) return Left(TooManyRequestsFailure(e.message, e.statusCode));
         if (e is ServiceUnavailableException) return Left(ServiceUnavailableFailure(e.message, e.statusCode));
-        return Left(ServerFailure(e.message, e.statusCode));
+        return Left(ServerFailure(e.message, e.statusCode)); // Fallback for other AppExceptions
       } catch (e) {
-        return Left(ServerFailure('An unexpected error occurred during movie search: ${e.toString()}'));
+
+        return Left(ServerFailure('An unexpected error occurred while fetching movie details: ${e.toString()}'));
       }
     } else {
-      return const Left(NetworkFailure('No internet connection for search.'));
-
+      return const Left(NetworkFailure('No internet connection. Please check your network.'));
     }
   }
+
+
 }
 
 

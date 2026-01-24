@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_app/core/constants/app_colors.dart';
+import 'package:movie_app/features/movie/presentation/screens/movie_trailer_screen.dart';
 import 'package:movie_app/features/ticket/presentation/screens/ticket_booking_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:movie_app/core/constants/app_constants.dart';
@@ -143,7 +144,38 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                             SizedBox(
                               width: 200.w,
                               child: OutlinedButton.icon(
-                                onPressed: () {},
+                                // onPressed: () async{
+                                //   log("trailerUrl: ${provider.trailerUrl}");
+                                //   if (provider.trailerUrl != null && provider.trailerUrl!.isNotEmpty) {
+                                //     Navigator.push(
+                                //       context,
+                                //       MaterialPageRoute(
+                                //         fullscreenDialog: true,
+                                //         builder: (_) => TrailerPlayerScreen(
+                                //           youtubeUrl: provider.trailerUrl ?? "",
+                                //         ),
+                                //       ),
+                                //     );
+                                //   } else {
+                                //     ScaffoldMessenger.of(context).showSnackBar(
+                                //       const SnackBar(content: Text('Trailer not available')),
+                                //     );
+                                //   }
+                                // },
+                                onPressed: () async {
+                                  final url = await context
+                                      .read<MovieProvider>()
+                                      .fetchMovieTrailer(widget.movie.id);
+
+                                  if (url != null && context.mounted) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => TrailerPlayerScreen(youtubeUrl: url),
+                                      ),
+                                    );
+                                  }
+                                },
                                 icon: Icon(
                                   Icons.play_arrow,
                                   size: 20.w,

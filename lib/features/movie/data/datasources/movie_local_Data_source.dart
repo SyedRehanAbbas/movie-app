@@ -1,5 +1,3 @@
-
-
 import 'package:movie_app/features/movie/data/models/movie_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';

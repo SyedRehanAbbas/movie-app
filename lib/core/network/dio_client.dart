@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart'; // for kDebugMode
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../constants/app_constants.dart';
 import '../errors/exceptions.dart';
@@ -11,17 +13,48 @@ class DioClient {
   DioClient({required this.dio, required this.baseUrl}) {
     dio
       ..options.baseUrl = baseUrl
-      ..options.connectTimeout = const Duration(seconds: AppConstants.connectTimeoutInSeconds)
-      ..options.receiveTimeout = const Duration(seconds: AppConstants.receiveTimeoutInSeconds)
+      ..options.connectTimeout =
+      const Duration(seconds: AppConstants.connectTimeoutInSeconds)
+      ..options.receiveTimeout =
+      const Duration(seconds: AppConstants.receiveTimeoutInSeconds)
       ..options.responseType = ResponseType.json;
 
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
+          // Attach API key
           options.queryParameters['api_key'] = dotenv.env['TMDB_API_KEY'];
+
+          // ✅ DEBUG LOG - Request
+          if (kDebugMode) {
+            log('➡️ REQUEST [${options.method}] => PATH: ${options.path}');
+            log('Headers: ${options.headers}');
+            log('Query Params: ${options.queryParameters}');
+            log('Body: ${options.data}');
+          }
+
           return handler.next(options);
         },
+        onResponse: (response, handler) {
+          // ✅ DEBUG LOG - Response
+          if (kDebugMode) {
+            log(
+                '⬅️ RESPONSE [${response.statusCode}] => PATH: ${response.requestOptions.path}');
+            log('Response: ${response.data}');
+          }
+
+          return handler.next(response);
+        },
         onError: (DioException error, handler) async {
+          // ✅ DEBUG LOG - Error
+          if (kDebugMode) {
+            log(
+                '❌ ERROR [${error.response?.statusCode}] => PATH: ${error.requestOptions.path}');
+            log('Error: ${error.message}');
+            if (error.response != null) log('Response: ${error.response?.data}');
+          }
+
+          // Existing error handling
           if (error.response != null) {
             switch (error.response?.statusCode) {
               case 400:
@@ -66,9 +99,12 @@ class DioClient {
                 error.type == DioExceptionType.sendTimeout) {
               throw TimeoutException('Request timeout. Please try again.');
             } else if (error.type == DioExceptionType.connectionError) {
-              throw NetworkException('No internet connection. Please check your network settings.');
+              throw NetworkException(
+                  'No internet connection. Please check your network settings.');
             } else if (error.type == DioExceptionType.badResponse) {
-             throw ServerException(error.message ?? 'Server responded with an error.', error.response?.statusCode);
+              throw ServerException(
+                  error.message ?? 'Server responded with an error.',
+                  error.response?.statusCode);
             }
             throw NetworkException(error.message ?? 'An unexpected network error occurred.');
           }
@@ -98,5 +134,4 @@ class DioClient {
       rethrow;
     }
   }
-
 }

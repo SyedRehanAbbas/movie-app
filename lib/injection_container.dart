@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:movie_app/features/movie/domain/usecases/get_movie_trailer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 
@@ -13,10 +14,6 @@ import 'features/movie/domain/repositories/movie_repository.dart';
 import 'features/movie/domain/usecases/get_movie_details.dart';
 import 'features/movie/domain/usecases/get_upcomingMovies.dart';
 import 'features/movie/presentation/providers/movie_provider.dart';
-import 'features/search/data/datasources/search_remote_data_source.dart';
-import 'features/search/data/repositories/search_repository_impl.dart';
-import 'features/search/domain/repositories/search_repository.dart';
-import 'features/search/domain/usecases/search_movies.dart';
 import 'features/search/presentation/providers/search_provider.dart';
 import 'features/ticket/presentation/providers/ticket_booking_provider.dart';
 import 'core/theme/theme_provider.dart';
@@ -56,29 +53,17 @@ Future<void> init() async {
   // Use Cases
   sl.registerLazySingleton<GetUpcomingMovies>(() => GetUpcomingMovies(sl()));
   sl.registerLazySingleton<GetMovieDetails>(() => GetMovieDetails(sl()));
+  sl.registerLazySingleton<GetMovieTrailer>(() => GetMovieTrailer(sl()));
 
   // Providers
   sl.registerFactory<MovieProvider>(
-    () => MovieProvider(getUpcomingMovies: sl(), getMovieDetails: sl()),
+    () => MovieProvider(getUpcomingMovies: sl(), getMovieDetails: sl(), getMovieTrailer: sl()),
   );
-
-  // Feature: Search
-  // Data Sources
-  sl.registerLazySingleton<SearchRemoteDataSource>(
-    () => SearchRemoteDataSourceImpl(dioClient: sl()),
-  );
-
-  // Repository
-  sl.registerLazySingleton<SearchRepository>(
-    () => SearchRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
-  );
-
-  // Use Cases
-  sl.registerLazySingleton<SearchMovies>(() => SearchMovies(sl()));
 
   // Providers
-  sl.registerFactory<SearchProvider>(() => SearchProvider(searchMovies: sl()));
-
+  sl.registerFactory<SearchProvider>(
+        () => SearchProvider(allMovies: sl<MovieProvider>().movies),
+  );
   // Feature: Ticket Booking (and Theme)
   // Providers
   sl.registerFactory<TicketProvider>(() => TicketProvider());
